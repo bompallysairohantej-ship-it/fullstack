@@ -1,0 +1,316 @@
+{
+  "info": {
+    "name": "Job Portal Backend API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Covers public, authenticated, and role-protected requests for the Job Portal API."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "jobId", "value": "" },
+    { "key": "applicationId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Job Seeker",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asha Seeker\",\n  \"email\": \"asha@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"jobseeker\",\n  \"skills\": [\"JavaScript\", \"Node.js\"],\n  \"experience\": \"1 year\",\n  \"education\": [{ \"degree\": \"B.Tech\", \"institution\": \"XYZ University\", \"yearOfCompletion\": 2023 }]\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Employer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Recruiter\",\n  \"email\": \"ravi@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"employer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"admin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Job Seeker",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"asha@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Employer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ravi@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login - Invalid Password (should fail)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"asha@example.com\",\n  \"password\": \"wrongpassword\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Profile (requires login cookie)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Get My Profile - No Auth (should fail 401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [{ "key": "Cookie", "value": "token=" }]
+          }
+        },
+        {
+          "name": "Get My Profile - Invalid Token (should fail 401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [{ "key": "Cookie", "value": "token=invalid.token.value" }]
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skills\": [\"JavaScript\", \"Node.js\", \"MongoDB\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Create Job (Employer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Backend Developer\",\n  \"companyName\": \"TechCorp\",\n  \"description\": \"Build and maintain REST APIs.\",\n  \"location\": \"Remote\",\n  \"employmentType\": \"full-time\",\n  \"salaryRange\": { \"min\": 60000, \"max\": 90000 },\n  \"requiredSkills\": [\"Node.js\", \"MongoDB\"],\n  \"experienceRequired\": \"1-3 years\",\n  \"applicationDeadline\": \"2026-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Job - Invalid Data (should fail 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"employmentType\": \"invalid-type\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Job - As Job Seeker (should fail 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Should Not Work\",\n  \"companyName\": \"TechCorp\",\n  \"description\": \"n/a\",\n  \"location\": \"Remote\",\n  \"employmentType\": \"full-time\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Open Jobs (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/jobs" }
+        },
+        {
+          "name": "Get Job By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/jobs/{{jobId}}" }
+        },
+        {
+          "name": "Get My Jobs (Employer)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/jobs/mine" }
+        },
+        {
+          "name": "Update Job (Owner)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs/{{jobId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Senior Backend Developer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Job - Not Owner (should fail 403)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs/{{jobId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hijacked Title\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Job (Owner)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/jobs/{{jobId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "item": [
+        {
+          "name": "Apply To Job (Job Seeker)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/applications/jobs/{{jobId}}/apply",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coverLetter\": \"I would love to join this team.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Apply To Same Job Again (should fail 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/applications/jobs/{{jobId}}/apply",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coverLetter\": \"Applying twice.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Applications (Job Seeker)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/applications/mine" }
+        },
+        {
+          "name": "Get Applications For My Job (Employer)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/applications/jobs/{{jobId}}" }
+        },
+        {
+          "name": "Get Applications For Job I Don't Own (should fail 403)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/applications/jobs/{{jobId}}" }
+        },
+        {
+          "name": "Update Application Status (Employer)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"reviewed\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get All Users (Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" }
+        },
+        {
+          "name": "Get All Users - As Job Seeker (should fail 403)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" }
+        },
+        {
+          "name": "Get User By ID (Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/users/{{userId}}" }
+        },
+        {
+          "name": "Suspend User (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/users/{{userId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"suspended\"\n}" }
+          }
+        },
+        {
+          "name": "Delete User (Admin)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/users/{{userId}}" }
+        },
+        {
+          "name": "Get All Jobs (Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/jobs" }
+        },
+        {
+          "name": "Get Job By ID (Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/jobs/{{jobId}}" }
+        },
+        {
+          "name": "Delete Job (Admin)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/jobs/{{jobId}}" }
+        }
+      ]
+    }
+  ]
+}
